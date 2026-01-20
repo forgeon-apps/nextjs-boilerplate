@@ -2,12 +2,24 @@
   "schema_version": "v1",
   "framework": "nextjs",
   "type": "server",
-  "build_system": "nixpacks",
+
+  "build_system": "buildpacks",
   "deployment_target": "docker",
+
   "runtime": "node",
   "version": "20",
+
   "port": 3000,
-  "build": "corepack enable || true; corepack prepare pnpm@8.15.9 --activate; pnpm install --frozen-lockfile && pnpm run build",
-  "start": "pnpm start -- -p $PORT",
-  "build_meta": { "pm": "pnpm" }
+
+  "build_meta": {
+    "builder": "localhost:5050/forgeon/builder-node-jammy:jammy-0.0.1",
+    "buildpacks": ["localhost:5050/forgeon/buildpack-node:0.0.1"],
+    "env": {
+      "BP_NODE_VERSION": "20",
+      "BP_NODE_RUN_SCRIPTS": "build",
+      "BP_NPM_INSTALL_ARGS": "--include=dev",
+      "BP_WEB_SERVER": "npm start"
+    },
+    "notes": "Next.js SSR: npm install -> npm run build -> npm start (next start). Port 3000 by default."
+  }
 }
